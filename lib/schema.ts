@@ -1,11 +1,14 @@
 import { z } from "zod";
 
 // CSV 한 줄 = 채팅 메시지 하나 (컬럼: date, user, message)
-export type ChatMessage = {
-  date: string;
-  user: string;
-  message: string;
-};
+// API 라우트가 요청 본문을 검증할 때도 이 스키마를 쓴다.
+export const ChatMessageSchema = z.object({
+  date: z.string(),
+  user: z.string(),
+  message: z.string(),
+});
+
+export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 
 // Claude가 반환할 분석 결과 형식 (프론트/백 공유)
 export const AnalysisSchema = z.object({

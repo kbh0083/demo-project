@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Papa from "papaparse";
+import { countByUser, parseChatCsv } from "@/lib/csv";
 import type { Analysis, ChatMessage } from "@/lib/schema";
 
 const PRIORITY_STYLE: Record<string, string> = {
@@ -13,45 +13,36 @@ const PRIORITY_STYLE: Record<string, string> = {
 export default function Home() {
   const [fileName, setFileName] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [skipped, setSkipped] = useState(0);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   // 참여자별 메시지 수 (브라우저에서 계산)
-  const userCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const m of messages) counts.set(m.user, (counts.get(m.user) ?? 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  }, [messages]);
+  const userCounts = useMemo(() => countByUser(messages), [messages]);
 
-  function handleFile(file: File) {
+  async function handleFile(file: File) {
     setFileName(file.name);
     setAnalysis(null);
     setError("");
     setMessages([]);
+    setSkipped(0);
 
-    Papa.parse<Record<string, string>>(file, {
-      header: true,
-      skipEmptyLines: true,
-      transformHeader: (h) => h.trim().toLowerCase(),
-      complete: (result) => {
-        const fields = result.meta.fields ?? [];
-        const missing = ["date", "user", "message"].filter((f) => !fields.includes(f));
-        if (missing.length > 0) {
-          setError(`CSV에 필요한 컬럼이 없습니다: ${missing.join(", ")} (필요: date, user, message)`);
-          return;
-        }
-        const rows = result.data
-          .filter((r) => r.message?.trim())
-          .map((r) => ({ date: r.date ?? "", user: r.user ?? "", message: r.message }));
-        if (rows.length === 0) {
-          setError("메시지가 한 줄도 없습니다.");
-          return;
-        }
-        setMessages(rows);
-      },
-      error: (err) => setError(`CSV 파싱 실패: ${err.message}`),
-    });
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (e) {
+      setError(`CSV 파일을 읽지 못했습니다: ${e instanceof Error ? e.message : ""}`);
+      return;
+    }
+
+    const result = parseChatCsv(text);
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setMessages(result.messages);
+    setSkipped(result.skipped);
   }
 
   async function analyze() {
@@ -64,7 +55,8 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages }),
       });
-      const data = await res.json();
+      // 타임아웃 등으로 HTML 응답이 오면 파싱 에러(영어)가 그대로 노출되지 않도록 한다
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "분석 실패");
       setAnalysis(data.analysis);
     } catch (e) {
@@ -98,6 +90,7 @@ export default function Home() {
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-zinc-600">
               <b>{fileName}</b> · 메시지 {messages.length}개 · 참여자 {userCounts.length}명
+              {skipped > 0 && <span className="text-amber-700"> · 형식이 잘못된 {skipped}행을 건너뛰었습니다</span>}
             </p>
             <button
               onClick={analyze}

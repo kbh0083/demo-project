@@ -4,7 +4,7 @@
 
 ## 요청 → Claude 호출
 
-- 요청 본문: `{ messages: ChatMessage[] }` (`ChatMessage`는 `@/lib/schema`). 배열이 아니거나 비어 있으면 400을 반환한다.
+- 요청 본문: `{ messages: ChatMessage[] }` (`ChatMessage`는 `@/lib/schema`). 배열이 아니거나 비어 있으면 400, 원소가 `ChatMessageSchema`(date/user/message 모두 문자열)에 맞지 않아도 400을 반환한다.
 - 메시지를 `[date] user: message` 줄로 합친 transcript를 `<chat_log>` 태그로 감싸 user 메시지로 보낸다.
 - transcript가 `MAX_CHARS`(2,000,000자)를 넘으면 잘라내지 않고 413을 반환한다.
 - 호출: `client.beta.messages.parse` + `betaZodOutputFormat(AnalysisSchema)`로 구조화 출력(`response.parsed_output`)을 받는다.
@@ -19,7 +19,7 @@
 
 | 상황 | 상태 코드 |
 | --- | --- |
-| 잘못된 JSON / 빈 메시지 | 400 |
+| 잘못된 JSON / 빈 메시지 / 원소 형식 오류 | 400 |
 | transcript 길이 초과 | 413 |
 | `stop_reason === "refusal"` | 422 |
 | `stop_reason === "max_tokens"` 또는 `parsed_output` 없음 | 502 |
@@ -29,6 +29,8 @@
 | 알 수 없는 예외 | 500 |
 
 성공 시 응답은 `{ analysis: Analysis }`다.
+
+이 표는 `analyze/route.test.ts`의 에러 매핑 테스트와 1:1로 대응한다. 분기를 추가하거나 바꾸면 테스트도 함께 수정한다.
 
 ## 환경 변수
 

@@ -15,9 +15,17 @@ npm run dev            # http://localhost:3000
 npm run build
 npm run lint           # eslint (flat config, eslint-config-next)
 npx tsc --noEmit       # 타입 체크 (별도 스크립트 없음)
+npm test               # vitest (단일 파일: npx vitest run lib/csv.test.ts)
 ```
 
-테스트 프레임워크와 테스트는 아직 없다. 수동 확인은 `sample/chat.csv`를 업로드해서 한다 (`sample/sample-chat.csv`는 헤더가 대문자 `Date,User,Message` — 헤더 정규화 확인용).
+## 테스트
+
+Vitest(node 환경)로 **결정적인 로직만** 단위 테스트한다. 테스트 파일은 대상 옆에 `*.test.ts`로 둔다.
+
+- `lib/csv.test.ts`: CSV 파싱·헤더 정규화·깨진 행 처리, 참여자 집계. `sample/*.csv`를 fixture로 쓴다 (`sample/sample-chat.csv`는 대문자 헤더 `Date,User,Message`).
+- `app/api/analyze/route.test.ts`: 요청 검증과 에러 매핑. `@anthropic-ai/sdk`를 `vi.mock`으로 가짜로 바꾸므로 API 키 없이 돌고 비용이 들지 않는다. `app/api/CLAUDE.md`의 에러 매핑 표와 1:1로 대응하므로 표를 바꾸면 테스트도 함께 바꾼다.
+
+일부러 테스트하지 않는 것: UI 마크업·스타일(수동 확인), Claude 출력 품질(매번 달라서 단위 테스트가 아니라 eval 영역), 모델명 같은 설정값. 화면 동작은 `npm run dev`에서 `sample/chat.csv`를 업로드해 확인한다.
 
 ## Next.js 16 주의사항
 

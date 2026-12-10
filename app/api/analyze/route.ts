@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { AnalysisSchema, type ChatMessage } from "@/lib/schema";
+import { z } from "zod";
+import { AnalysisSchema, ChatMessageSchema, type ChatMessage } from "@/lib/schema";
 
 // Claude 응답에 시간이 걸릴 수 있으므로 넉넉하게
 export const maxDuration = 300;
@@ -22,10 +23,17 @@ export async function POST(request: Request) {
   let messages: ChatMessage[];
   try {
     const body = await request.json();
-    messages = body.messages;
-    if (!Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(body?.messages) || body.messages.length === 0) {
       return Response.json({ error: "메시지가 비어 있습니다." }, { status: 400 });
     }
+    const parsed = z.array(ChatMessageSchema).safeParse(body.messages);
+    if (!parsed.success) {
+      return Response.json(
+        { error: "메시지 형식이 올바르지 않습니다. 각 메시지에 date, user, message가 문자열로 있어야 합니다." },
+        { status: 400 },
+      );
+    }
+    messages = parsed.data;
   } catch {
     return Response.json({ error: "잘못된 요청 형식입니다." }, { status: 400 });
   }
