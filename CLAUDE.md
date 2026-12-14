@@ -8,15 +8,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 명령어
 
+Node 24 이상 필요 (`smoke.mjs`가 `lib/csv.ts`를 type stripping으로 직접 import).
+
 ```bash
 npm install
 cp .env.example .env   # ANTHROPIC_API_KEY 입력 (또는 `ant auth login`)
 npm run dev            # http://localhost:3000
 npm run build
 npm run lint           # eslint (flat config, eslint-config-next)
-npm run typecheck      # tsc --noEmit
+npm run typecheck      # next typegen(.next/types·next-env.d.ts 생성) → tsc --noEmit
 npm test               # vitest (단일 파일: npx vitest run lib/csv.test.ts)
-npm run check          # typecheck + lint + test 한 번에. 코드 변경 후 검증은 이걸로
+npm run check          # typecheck + lint + test + check:refs 한 번에. 코드 변경 후 검증은 이걸로 (CI도 같은 명령)
+npm run check:refs     # *.md에 적힌 경로가 실제로 있는지 검사. 문서에서 파일을 옮기거나 지운 뒤에도 돌린다
 npm run smoke          # 빈 포트에 next dev 기동 → GET / 200, 빈 요청 400 확인 → 서버 종료 (무료)
 npm run smoke -- --live [csv]  # + 실제 Claude 호출 후 결과 출력 (기본 sample/chat.csv, API 비용 발생)
 npm run secrets        # 커밋될 수 있는 파일에 .env 비밀값·sk- 키가 있는지 검사 (값은 출력 안 함)
@@ -30,6 +33,7 @@ dev 서버 기동·대기·종료나 실제 API 확인용 스크립트를 즉석
   - **`lib/`·`app/` 아래 코드는 반드시 Edit/Write 도구로 수정한다.** 훅은 Bash로 쓰는 파일(`cat >`, `sed -i`, `python` 등)을 볼 수 없으므로, Bash로 고치면 가드를 우회하게 된다.
   - 차단되면 우회하지 말고 테스트 파일을 먼저 만든다.
 - `scripts/check-secrets.sh --hook` (Bash): `git commit`이 들어간 명령이면 비밀값을 검사하고, 발견하면 커밋을 차단한다.
+- 두 훅 모두 `jq`로 입력을 읽는다. `jq`가 없으면 경고 없이 전부 통과한다(TDD 가드도, 커밋 전 비밀값 검사도 꺼짐).
 
 ## 테스트
 
