@@ -16,7 +16,7 @@ cp .env.example .env   # ANTHROPIC_API_KEY 입력 (또는 `ant auth login`)
 npm run dev            # http://localhost:3000
 npm run build
 npm run lint           # eslint (flat config, eslint-config-next)
-npm run typecheck      # tsc --noEmit
+npm run typecheck      # next typegen(.next/types·next-env.d.ts 생성) → tsc --noEmit
 npm test               # vitest (단일 파일: npx vitest run lib/csv.test.ts)
 npm run check          # typecheck + lint + test + check:refs 한 번에. 코드 변경 후 검증은 이걸로 (CI도 같은 명령)
 npm run check:refs     # *.md에 적힌 경로가 실제로 있는지 검사. 문서에서 파일을 옮기거나 지운 뒤에도 돌린다
