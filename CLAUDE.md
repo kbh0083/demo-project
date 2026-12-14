@@ -18,7 +18,8 @@ npm run build
 npm run lint           # eslint (flat config, eslint-config-next)
 npm run typecheck      # tsc --noEmit
 npm test               # vitest (단일 파일: npx vitest run lib/csv.test.ts)
-npm run check          # typecheck + lint + test 한 번에. 코드 변경 후 검증은 이걸로
+npm run check          # typecheck + lint + test + check:refs 한 번에. 코드 변경 후 검증은 이걸로 (CI도 같은 명령)
+npm run check:refs     # *.md에 적힌 경로가 실제로 있는지 검사. 문서에서 파일을 옮기거나 지운 뒤에도 돌린다
 npm run smoke          # 빈 포트에 next dev 기동 → GET / 200, 빈 요청 400 확인 → 서버 종료 (무료)
 npm run smoke -- --live [csv]  # + 실제 Claude 호출 후 결과 출력 (기본 sample/chat.csv, API 비용 발생)
 npm run secrets        # 커밋될 수 있는 파일에 .env 비밀값·sk- 키가 있는지 검사 (값은 출력 안 함)
