@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>demo-project · AI-Readiness Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
+        --text: #0f172a;
+        --text-2: #475569;
+        --text-3: #94a3b8;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --green: #16a34a;
+        --green-soft: #dcfce7;
+        --amber: #d97706;
+        --amber-soft: #fef3c7;
+        --red: #dc2626;
+        --red-soft: #fee2e2;
+        --grid: #f1f5f9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Inter",
+          -apple-system,
+          system-ui,
+          "Segoe UI",
+          sans-serif;
+        font-feature-settings: "cv11", "ss01";
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 48px 40px 64px;
+      }
+
+      /* ============ HEADER ============ */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 32px;
+      }
+
+      .header .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-3);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .header h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+
+      .header .sub {
+        font-size: 14px;
+        color: var(--text-2);
+        margin-top: 4px;
+      }
+
+      .header-meta {
+        text-align: right;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        line-height: 1.7;
+      }
+
+      .header-meta strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      /* ============ SCORE STRIP ============ */
+      .score-strip {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+
+      .score-hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 28px 28px 24px;
+      }
+
+      .score-hero .label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .score-hero .value {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .score-hero .num {
+        font-size: 64px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--text);
+      }
+
+      .score-hero .denom {
+        font-size: 20px;
+        color: var(--text-3);
+        font-weight: 500;
+      }
+
+      .score-hero .grade-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .grade-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 600;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .grade-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--green);
+      }
+
+      .score-hero .desc {
+        font-size: 13px;
+        color: var(--text-2);
+        line-height: 1.5;
+        margin-top: 10px;
+      }
+
+      .score-hero hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 18px 0 14px;
+      }
+
+      .mini-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .mini-stat {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .mini-stat .k {
+        word-break: keep-all;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        margin-bottom: 2px;
+      }
+
+      .mini-stat .v {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* ============ CATEGORY BAR CHART ============ */
+      .rules {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 20px 24px 24px;
+      }
+
+      .rules .rules-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .rules h2 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .legend-inline {
+        display: flex;
+        gap: 14px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-2);
+      }
+
+      .legend-inline span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .legend-inline i {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+      }
+
+      .rule-row {
+        display: grid;
+        grid-template-columns: 28px 1fr 220px 56px;
+        gap: 12px;
+        align-items: center;
+        padding: 7px 0;
+        font-size: 13px;
+      }
+
+      .rule-row + .rule-row {
+        border-top: 1px dashed var(--border);
+      }
+
+      .rule-row .idx {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        font-weight: 500;
+      }
+
+      .rule-row .title {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .rule-row .sub {
+        font-size: 11.5px;
+        color: var(--text-3);
+        margin-top: 1px;
+      }
+
+      .rule-row .sub-scores {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        color: var(--text-2);
+        margin-top: 2px;
+      }
+
+      .rule-row .bar {
+        height: 8px;
+        border-radius: 3px;
+        background: var(--grid);
+        overflow: hidden;
+      }
+
+      .rule-row .bar > span {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+      }
+
+      .bar-good > span {
+        background: var(--green);
+      }
+      .bar-warn > span {
+        background: var(--amber);
+      }
+      .bar-bad > span {
+        background: var(--red);
+      }
+
+      .rule-row .num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        color: var(--text);
+      }
+
+      /* ============ MAP ============ */
+      .map-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 32px;
+        overflow: hidden;
+      }
+
+      .map-head {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .map-head h2 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .map-head .sub {
+        font-size: 12px;
+        color: var(--text-2);
+        margin-top: 2px;
+      }
+
+      .map-legend {
+        display: flex;
+        gap: 18px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-2);
+        align-items: center;
+      }
+
+      .map-legend > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+      }
+
+      .legend-square {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+
+      .legend-line {
+        width: 24px;
+        height: 0;
+        border-top: 1.5px solid;
+      }
+
+      .map-body {
+        padding: 28px 24px 32px;
+      }
+
+      .map-body svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* ============ FINDINGS ============ */
+      .findings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .panel-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .panel-head h3 {
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .panel-head .count {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        margin-left: auto;
+      }
+
+      .panel-strength .panel-head {
+        background: var(--green-soft);
+      }
+      .panel-strength .panel-head h3 {
+        color: var(--green);
+      }
+
+      .panel-risk .panel-head {
+        background: var(--red-soft);
+      }
+      .panel-risk .panel-head h3 {
+        color: var(--red);
+      }
+
+      .panel-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .panel-list li {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .panel-list li:first-child {
+        border-top: 0;
+      }
+
+      .panel-list .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+
+      .panel-list .tag {
+        flex: none;
+        white-space: nowrap;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 3px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      .tag-rule {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .panel-list .note {
+        margin-top: 4px;
+        color: var(--text-2);
+        font-size: 12.5px;
+      }
+
+      .panel-list code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        background: var(--grid);
+        padding: 1px 5px;
+        border-radius: 3px;
+        color: var(--text);
+      }
+
+      footer {
+        margin-top: 48px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        text-align: center;
+      }
+
+      /* ============ SVG ============ */
+      .grid-bg {
+        stroke: var(--grid);
+        stroke-width: 1;
+      }
+
+      .node-card {
+        fill: var(--surface);
+        stroke: var(--border-strong);
+        stroke-width: 1.2;
+      }
+
+      .node-card.accent {
+        stroke: var(--accent);
+      }
+
+      .node-title {
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        fill: var(--text);
+      }
+
+      .node-meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        fill: var(--text-3);
+      }
+
+      .node-kpi {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .edge {
+        fill: none;
+        stroke: var(--border-strong);
+        stroke-width: 1.3;
+      }
+
+      .edge-dash {
+        stroke-dasharray: 4 3;
+      }
+
+      .edge-warn {
+        stroke: var(--amber);
+      }
+
+      .edge-type {
+        stroke: var(--accent);
+        stroke-width: 1.5;
+      }
+
+      .claude-dot {
+        fill: var(--accent);
+      }
+      .claude-ring {
+        fill: var(--accent-soft);
+      }
+
+      .test-dot {
+        fill: var(--green);
+      }
+
+      .hot {
+        fill: var(--red-soft);
+        stroke: var(--red);
+        stroke-width: 1;
+      }
+
+      .warm {
+        fill: var(--amber-soft);
+        stroke: var(--amber);
+        stroke-width: 1;
+      }
+
+      @media (max-width: 960px) {
+        .score-strip,
+        .findings {
+          grid-template-columns: 1fr;
+        }
+        .rule-row {
+          grid-template-columns: 24px 1fr 140px 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <!-- =========== HEADER =========== -->
+      <header class="header">
+        <div>
+          <div class="eyebrow">저장소 점검 · AI 준비도</div>
+          <h1>demo-project — AI 준비도 지도</h1>
+          <div class="sub">7개 카테고리 점수 · 구조 지도 · 먼저 할 일</div>
+        </div>
+        <div class="header-meta">
+          <div>측정일 <strong>2026-12-14</strong></div>
+          <div>브랜치 <strong>main</strong></div>
+          <div>모듈 <strong>2</strong> · context 파일 <strong>7</strong></div>
+        </div>
+      </header>
+
+      <!-- =========== SCORE STRIP =========== -->
+      <section class="score-strip">
+        <div class="score-hero">
+          <div class="label">AI 준비도 점수</div>
+          <div class="value">
+            <span class="num">72</span><span class="denom">/ 100</span>
+          </div>
+          <div class="grade-row">
+            <span class="grade-badge" style="background: var(--amber-soft); color: var(--amber)">
+              <span class="grade-dot" style="background: var(--amber)"></span> AI-Assisted · 사람의 설명이 필요함
+            </span>
+          </div>
+          <div class="desc">가장 약한 곳은 G(0/5)와 D(8/15)다. 에이전트 작업 결과를 재는 evals·지표가 없고, mermaid 의존성 그림이 <code>architecture.md</code>에만 있어 채점 대상 context 파일(CLAUDE.md·AGENTS.md·README.md)에서는 잡히지 않는다.</div>
+          <hr />
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="k">context 있는 모듈</div>
+              <div class="v">2 / 2</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">없는 경로 후보</div>
+              <div class="v">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k">300줄 넘는 파일</div>
+              <div class="v">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories bar chart -->
+        <div class="rules">
+          <div class="rules-head">
+            <div>
+              <h2>카테고리별 점수</h2>
+            </div>
+            <div class="legend-inline">
+              <span><i style="background: var(--green)"></i> 75% 이상</span>
+              <span><i style="background: var(--amber)"></i> 50–74%</span>
+              <span><i style="background: var(--red)"></i> 50% 미만</span>
+            </div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">A</div>
+            <div>
+              <div class="title">AI 탐색과 안내</div>
+              <div class="sub">core module 2개 중 2개(app·lib)에 CLAUDE.md, 루트 context는 CLAUDE.md.</div>
+            </div>
+            <div class="bar bar-good"><span style="width: 100%"></span></div>
+            <div class="num">15/15</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">B</div>
+            <div>
+              <div class="title">context 문서 품질</div>
+              <div class="sub">context 파일 7개, 17~58줄로 짧다(B1 4점). bash 블록·숨은 규칙 표시·상대 링크가 일부 파일에만 있어 B2·B4·B5가 각 2점.</div>
+              <div class="sub-scores">B1&nbsp;Conciseness&nbsp;4 · B2&nbsp;QuickCommands&nbsp;2 · B3&nbsp;KeyFiles&nbsp;3 · B4&nbsp;NonObvious&nbsp;2 · B5&nbsp;CrossRefs&nbsp;2</div>
+            </div>
+            <div class="bar bar-warn"><span style="width: 65%"></span></div>
+            <div class="num">13/20</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">C</div>
+            <div>
+              <div class="title">숨은 지식 문서화</div>
+              <div class="sub">ADR 있음. module 2개 모두 역할·패턴·숨은 규칙·의존성 질문을 통과.</div>
+            </div>
+            <div class="bar bar-good"><span style="width: 100%"></span></div>
+            <div class="num">20/20</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">D</div>
+            <div>
+              <div class="title">모듈 간 의존성 지도</div>
+              <div class="sub">architecture.md 있음, 의존성 절이 있는 context 2개. mermaid는 context 파일 밖(architecture.md)에 있어 점수에 안 들어감.</div>
+            </div>
+            <div class="bar bar-warn"><span style="width: 53%"></span></div>
+            <div class="num">8/15</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">E</div>
+            <div>
+              <div class="title">검증과 품질 관문</div>
+              <div class="sub">경로 31개 중 깨진 것 0개, CI workflow 있음. CODEOWNERS·PR 템플릿·evals 폴더 없음.</div>
+              <div class="sub-scores">E1&nbsp;RefAccuracy&nbsp;5 · E2&nbsp;CriticReview&nbsp;0 · E3&nbsp;TaskValidation&nbsp;3 · E4&nbsp;PromptTests&nbsp;0</div>
+            </div>
+            <div class="bar bar-warn"><span style="width: 53%"></span></div>
+            <div class="num">8/15</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">F</div>
+            <div>
+              <div class="title">최신 상태 유지</div>
+              <div class="sub">git 기준 낡은 module 0/2, context 검사 workflow 있음. husky hook만 없음.</div>
+            </div>
+            <div class="bar bar-good"><span style="width: 80%"></span></div>
+            <div class="num">8/10</div>
+          </div>
+
+          <div class="rule-row">
+            <div class="idx">G</div>
+            <div>
+              <div class="title">에이전트 성과 측정</div>
+              <div class="sub">evals·benchmark·지표 파일 없음, 사용 기록(session log·OpenTelemetry) 단서 없음.</div>
+            </div>
+            <div class="bar bar-bad"><span style="width: 0%"></span></div>
+            <div class="num">0/5</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========== MAP =========== -->
+      <section class="map-section">
+        <div class="map-head">
+          <div>
+            <h2>구조 지도</h2>
+            <div class="sub">카드 = 폴더 · 선 = 의존성 · 숫자 = 줄 수</div>
+          </div>
+          <div class="map-legend">
+            <span><span class="legend-dot" style="background: var(--accent)"></span> context 있음</span>
+            <span><span class="legend-dot" style="background: var(--green)"></span> 테스트</span>
+            <span><span class="legend-dot" style="background: var(--red)"></span> 없는 경로 후보</span>
+            <span><span class="legend-square" style="background: var(--amber-soft); border: 1px solid var(--amber)"></span> 301–400줄</span>
+            <span><span class="legend-square" style="background: var(--red-soft); border: 1px solid var(--red)"></span> 400줄 초과</span>
+            <span><span class="legend-line" style="border-color: var(--border-strong); border-style: dashed"></span> 의존성</span>
+          </div>
+        </div>
+
+        <div class="map-body">
+          <svg viewBox="0 0 1180 640" xmlns="http://www.w3.org/2000/svg">
+            <g class="grid-bg">
+              <path d="M0,80 H1180" />
+              <path d="M0,160 H1180" />
+              <path d="M0,240 H1180" />
+              <path d="M0,320 H1180" />
+              <path d="M0,400 H1180" />
+              <path d="M0,480 H1180" />
+              <path d="M0,560 H1180" />
+              <path d="M100,0 V640" />
+              <path d="M300,0 V640" />
+              <path d="M500,0 V640" />
+              <path d="M700,0 V640" />
+              <path d="M900,0 V640" />
+              <path d="M1100,0 V640" />
+            </g>
+            <!-- snippets: references/map-snippets.md -->
+            <text x="200" y="32" text-anchor="middle" class="node-meta" style="font-size: 11px; fill: var(--text-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">app</text>
+<text x="590" y="32" text-anchor="middle" class="node-meta" style="font-size: 11px; fill: var(--text-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">lib</text>
+<text x="980" y="32" text-anchor="middle" class="node-meta" style="font-size: 11px; fill: var(--text-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">루트 문서 · 도구</text>
+<path class="edge edge-dash" d="M740,95 C 980,95 980,150 980,180" />
+<text x="905" y="88" text-anchor="middle" class="node-meta" style="fill: var(--accent); font-weight: 600">@import</text>
+<path class="edge edge-dash" d="M340,212 C 395,212 395,212 450,212" />
+<path class="edge edge-dash" d="M730,212 C 785,212 785,212 840,212" />
+<path class="edge edge-type" d="M340,320 C 395,320 395,320 450,320" />
+<text x="395" y="313" text-anchor="middle" class="node-meta" style="fill: var(--accent); font-weight: 600">import</text>
+<path class="edge edge-type" d="M840,320 C 785,320 785,320 730,320" />
+<text x="785" y="313" text-anchor="middle" class="node-meta" style="fill: var(--accent); font-weight: 600">csv.ts</text>
+<g transform="translate(440,60)">
+  <rect class="node-card accent" width="300" height="70" rx="8" />
+  <circle cx="22" cy="22" r="14" class="claude-ring" />
+  <circle cx="22" cy="22" r="6" class="claude-dot" />
+  <text x="44" y="26" class="node-title">CLAUDE.md</text>
+  <text x="44" y="42" class="node-meta">개요 · 명령 · 훅 · 테스트 범위</text>
+  <text x="44" y="58" class="node-meta" style="fill: var(--text-2)">58줄</text>
+</g>
+<g transform="translate(60,180)">
+  <rect class="node-card accent" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="12" class="claude-ring" />
+  <circle cx="22" cy="22" r="5" class="claude-dot" />
+  <text x="42" y="26" class="node-title">app/CLAUDE.md</text>
+  <text x="42" y="42" class="node-meta">화면 · 라우트 역할</text>
+  <text x="264" y="26" text-anchor="end" class="node-kpi">34줄</text>
+</g>
+<g transform="translate(60,268)">
+  <rect class="node-card" width="280" height="110" rx="8" />
+  <text x="16" y="24" class="node-title">app</text>
+  <text x="16" y="40" class="node-meta">코드 파일 4개</text>
+  <g transform="translate(16,52)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">page.tsx</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">166</text>
+  </g>
+  <g transform="translate(16,74)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">api/analyze/route.ts</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">108</text>
+  </g>
+</g>
+<g transform="translate(60,402)">
+  <rect class="node-card accent" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="12" class="claude-ring" />
+  <circle cx="22" cy="22" r="5" class="claude-dot" />
+  <text x="42" y="26" class="node-title">app/api/CLAUDE.md</text>
+  <text x="42" y="42" class="node-meta">요청 형식 · 모델 · 에러 매핑</text>
+  <text x="264" y="26" text-anchor="end" class="node-kpi">38줄</text>
+</g>
+<g transform="translate(60,556)">
+  <rect class="node-card" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="10" fill="var(--green-soft)" />
+  <circle cx="22" cy="22" r="5" class="test-dot" />
+  <text x="42" y="26" class="node-title">app/api/analyze/route.test.ts</text>
+  <text x="42" y="42" class="node-meta">SDK는 vi.mock · API 비용 없음</text>
+</g>
+<g transform="translate(450,180)">
+  <rect class="node-card accent" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="12" class="claude-ring" />
+  <circle cx="22" cy="22" r="5" class="claude-dot" />
+  <text x="42" y="26" class="node-title">lib/CLAUDE.md</text>
+  <text x="42" y="42" class="node-meta">순수 로직 · 공유 계약</text>
+  <text x="264" y="26" text-anchor="end" class="node-kpi">33줄</text>
+</g>
+<g transform="translate(450,268)">
+  <rect class="node-card" width="280" height="110" rx="8" />
+  <text x="16" y="24" class="node-title">lib</text>
+  <text x="16" y="40" class="node-meta">코드 파일 3개</text>
+  <g transform="translate(16,52)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">csv.ts</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">50</text>
+  </g>
+  <g transform="translate(16,74)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">schema.ts</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">36</text>
+  </g>
+</g>
+<g transform="translate(450,556)">
+  <rect class="node-card" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="10" fill="var(--green-soft)" />
+  <circle cx="22" cy="22" r="5" class="test-dot" />
+  <text x="42" y="26" class="node-title">lib/csv.test.ts</text>
+  <text x="42" y="42" class="node-meta">sample/*.csv를 fixture로</text>
+</g>
+<g transform="translate(840,180)">
+  <rect class="node-card accent" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="12" class="claude-ring" />
+  <circle cx="22" cy="22" r="5" class="claude-dot" />
+  <text x="42" y="26" class="node-title">architecture.md</text>
+  <text x="42" y="42" class="node-meta">mermaid 데이터 흐름</text>
+  <text x="264" y="26" text-anchor="end" class="node-kpi">28줄</text>
+</g>
+<g transform="translate(840,268)">
+  <rect class="node-card" width="280" height="130" rx="8" stroke-dasharray="4 3" />
+  <text x="16" y="24" class="node-title">scripts</text>
+  <text x="16" y="40" class="node-meta">개발 도구 · context 없음</text>
+  <g transform="translate(16,52)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">smoke.mjs</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">132</text>
+  </g>
+  <g transform="translate(16,74)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">check-secrets.sh</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">91</text>
+  </g>
+  <g transform="translate(16,96)">
+    <rect fill="var(--grid)" width="248" height="18" rx="3" />
+    <text x="8" y="13" class="node-meta">check-context-refs.mjs</text>
+    <text x="240" y="13" text-anchor="end" class="node-meta">63</text>
+  </g>
+</g>
+<g transform="translate(840,402)">
+  <rect class="node-card accent" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="12" class="claude-ring" />
+  <circle cx="22" cy="22" r="5" class="claude-dot" />
+  <text x="42" y="26" class="node-title">docs/adr/</text>
+  <text x="42" y="42" class="node-meta">결정 기록 · README 색인</text>
+  <text x="264" y="26" text-anchor="end" class="node-kpi">24줄</text>
+</g>
+<g transform="translate(840,556)">
+  <rect class="node-card" width="280" height="64" rx="8" />
+  <circle cx="22" cy="22" r="10" fill="var(--green-soft)" />
+  <circle cx="22" cy="22" r="5" class="test-dot" />
+  <text x="42" y="26" class="node-title">.github/workflows/check.yml</text>
+  <text x="42" y="42" class="node-meta">CI: npm run check</text>
+</g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =========== FINDINGS =========== -->
+      <div class="findings">
+        <section class="panel panel-strength">
+          <div class="panel-head">
+            <h3>강점</h3>
+            <span class="count">지킬 것</span>
+          </div>
+          <ul class="panel-list">
+            <li>
+  <div class="head"><span class="tag tag-rule">A</span>핵심 module 2개 중 2개에 context</div>
+  <div class="note"><code>app/CLAUDE.md</code>·<code>lib/CLAUDE.md</code>가 있고, API 라우트는 <code>app/api/CLAUDE.md</code>가 한 번 더 나눠 설명한다.</div>
+</li>
+<li>
+  <div class="head"><span class="tag tag-rule">C</span>숨은 지식 질문 4개를 module 2개 모두 통과</div>
+  <div class="note">역할·패턴·숨은 규칙·의존성이 module 문서에 있고, 결정 이유는 <code>docs/adr/</code>에 남아 있다.</div>
+</li>
+<li>
+  <div class="head"><span class="tag tag-rule">E</span>문서 속 경로 31개 중 깨진 것 0개</div>
+  <div class="note"><code>npm run check:refs</code>가 <code>npm run check</code>에 들어 있어 CI에서 같이 돈다.</div>
+</li>
+<li>
+  <div class="head"><span class="tag tag-rule">F</span>git 기준 낡은 module 0개</div>
+  <div class="note">context 검사 workflow가 있어 문서가 코드와 함께 움직이는지 PR마다 확인한다.</div>
+</li>
+          </ul>
+        </section>
+
+        <section class="panel panel-risk">
+          <div class="panel-head">
+            <h3>먼저 할 일</h3>
+            <span class="count">순서 = 영향 ÷ 시간 (둘 다 추정)</span>
+          </div>
+          <ul class="panel-list">
+            <li><div class="head"><span class="tag tag-rule">G · L</span>evals/ 폴더와 대표 작업 통과율 측정 도입</div><div class="note">6시간 · 고친 것이 실제로 나아졌는지 잴 수 있다</div></li>
+          </ul>
+        </section>
+      </div>
+
+      <footer>demo-project · AI-Readiness v2.1-100pt · 측정일 2026-12-14</footer>
+    </div>
+  </body>
+</html>
