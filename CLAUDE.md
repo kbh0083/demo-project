@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 명령어
 
+Node 24 이상 필요 (`smoke.mjs`가 `lib/csv.ts`를 type stripping으로 직접 import).
+
 ```bash
 npm install
 cp .env.example .env   # ANTHROPIC_API_KEY 입력 (또는 `ant auth login`)
@@ -30,6 +32,7 @@ dev 서버 기동·대기·종료나 실제 API 확인용 스크립트를 즉석
   - **`lib/`·`app/` 아래 코드는 반드시 Edit/Write 도구로 수정한다.** 훅은 Bash로 쓰는 파일(`cat >`, `sed -i`, `python` 등)을 볼 수 없으므로, Bash로 고치면 가드를 우회하게 된다.
   - 차단되면 우회하지 말고 테스트 파일을 먼저 만든다.
 - `scripts/check-secrets.sh --hook` (Bash): `git commit`이 들어간 명령이면 비밀값을 검사하고, 발견하면 커밋을 차단한다.
+- 두 훅 모두 `jq`로 입력을 읽는다. `jq`가 없으면 경고 없이 전부 통과한다(TDD 가드도, 커밋 전 비밀값 검사도 꺼짐).
 
 ## 테스트
 
